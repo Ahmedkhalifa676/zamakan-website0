@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+    <html lang="ar">
+    <head>
+      <meta charset="utf-8" />
+      <title>تسجيل دخول الطالب</title>
+      <meta name="viewport" content="width=device-width,initial-scale=1" />
+      <style>
+        :root{--primary:#0b76ef;--success:#2d9b2d;--danger:#d02b2b;--bg:#f4f6f8}
+        body{font-family:Tahoma,Arial,Helvetica,sans-serif;background:var(--bg);margin:0;padding:0;direction:rtl}
+        .wrap{max-width:420px;margin:48px auto;padding:22px;background:#fff;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.08);text-align:center}
+        h2{margin:0 0 14px;color:#222}
+        form{display:flex;flex-direction:column;align-items:center}
+        input,select{width:88%;padding:10px 12px;margin:8px 0;border:1px solid #dcdfe6;border-radius:8px;font-size:15px}
+        button{margin-top:10px;padding:10px 18px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-size:16px;cursor:pointer}
+        button:active{transform:translateY(1px)}
+        #result{min-height:28px;margin-top:12px;font-weight:700}
+        .hint{font-size:13px;color:#666;margin-top:8px}
+        .small{font-size:13px;color:#888;margin-top:6px}
+      </style>
+    </head>
+    <body>
+      <div class="wrap">
+        <h2>تسجيل دخول الطالب</h2>
+    
+        <!-- لو عايز تخلي الاسم اختياري وتخزنه في الشيت بعد كده -->
+        <form id="loginForm" autocomplete="off">
+          <input type="text" name="phone" placeholder="رقم التليفون" required />
+          <input type="text" name="stage" placeholder="المرحلة" required />
+          <input type="text" name="code" placeholder="الكود" required />
+          <input type="text" name="gender" placeholder="النوع" required />
+          <input type="text" name="group" placeholder="المجموعة" required />
+          <button type="submit">دخول</button>
+        </form>
+    
+        <div id="result" aria-live="polite"></div>
+        <div class="hint">لو البيانات صحيحة هتتحول تلقائياً للمنصة.</div>
+        <div class="small">لو ظهرت مشكلة: افتح Console في المتصفح (F12) وشوف رسالة الخطأ.</div>
+      </div>
+    
+      <script>
+        // -----------------------------------------
+        // ضع رابط Web App بتاعك هنا (اللي اديتهولي)
+        // -----------------------------------------
+        const scriptURL = "https://script.google.com/macros/s/AKfycbyFFcognDA5oyp-sZHasiCRnyuYLX1H-u7leMvxdHZmJDTRIK0zGq3_hmX4SccibcK3/exec";
+    
+        // -----------------------------------------
+        // رابط المنصة اللي عايز يحوّل عليها لو success
+        // غيره للينك حقيقتك
+        // -----------------------------------------
+        const platformURL = "https://example.com/platform";
+    
+        const form = document.getElementById("loginForm");
+        const resultEl = document.getElementById("result");
+    
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          resultEl.style.color = ""; resultEl.textContent = "... جارِ التحقق";
+          const formData = new FormData(form);
+    
+          try {
+            const resp = await fetch(scriptURL, { method: "POST", body: formData });
+            // تأكدنا إن الرد نصي
+            const text = (await resp.text()).trim();
+    
+            if (text === "success") {
+              resultEl.style.color = "var(--success)";
+              resultEl.textContent = "✅ تم التحقق. جارٍ التحويل إلى المنصة...";
+              // تحويل بعد تأخير بسيط عشان الطالب يشوف الرسالة
+              setTimeout(() => { window.location.href = platformURL; }, 600);
+            } else if (text === "error") {
+              resultEl.style.color = "var(--danger)";
+              resultEl.textContent = "❌ البيانات غير صحيحة. تأكد من البيانات أو تواصل مع الدعم.";
+            } else {
+              // رد غير متوقع — نعرضه للdebug
+              resultEl.style.color = "#b36b00";
+              resultEl.textContent = "⚠️ رد غير متوقع من السيرفر: " + text;
+              console.warn("Unexpected server response:", text);
+            }
+          } catch (err) {
+            console.error(err);
+            resultEl.style.color = "#b36b00";
+            resultEl.textContent = "⚠️ فشل الاتصال بالسيرفر. تأكد من نشر الـ Web App (Anyone) أو افتح Console للتفاصيل.";
+          }
+        });
+    
+        // اختياري: وظيفة اختبار سريعة لو عايز تبعت بيانات مثال من المتصفح بدون تعب
+        // افتح Console ونفّذ testSubmit();
+        function testSubmit() {
+          const testData = new FormData();
+          testData.append('phone','01000000001');
+          testData.append('stage','ثانوي');
+          testData.append('code','C101');
+          testData.append('gender','ذكر');
+          testData.append('group','A');
+          fetch(scriptURL, { method:'POST', body:testData })
+            .then(r => r.text())
+            .then(t => console.log('test response:', t))
+            .catch(e => console.error('test error:', e));
+        }
+        window.testSubmit = testSubmit;
+      </script>
+    </body>
+    </html>
